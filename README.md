@@ -21,6 +21,25 @@ Built on Solidity 0.8.24 and the Hardhat toolbox, with side-by-side code, an exe
 * ✅ Hardhat test suite — calls every pair and prints `unopt / opt / saved / %`
 * ✅ Word report (`GasOptimizationReport.docx`) — explains each technique, mechanism, and caveats
 
+## Summary of Techniques
+
+| #  | Technique                         | Mechanism                                          | Typical saving                |
+|----|-----------------------------------|----------------------------------------------------|-------------------------------|
+| 1  | Custom errors vs `require` strings| 4-byte selector replaces revert string             | ~50 gas/word + bytecode       |
+| 2  | Storage packing                   | Pack <32-byte vars into one 32-byte slot           | **20,000 gas / saved slot**   |
+| 3  | `unchecked` math in loops         | Skip Solidity 0.8 overflow checks where safe       | 30–40 gas / iteration         |
+| 4  | `calldata` vs `memory` params     | Avoid copying calldata → memory                    | ~3 gas / word + expansion     |
+| 5  | `++i` vs `i++`                    | No copy of pre-increment value                     | ~5 gas / iteration            |
+| 6  | Cache storage in memory           | Replace SLOAD (100g) with MLOAD (3g)               | ~97 gas / read                |
+| 7  | `constant` / `immutable`          | Inlined into bytecode — no SLOAD                   | ~2,100 gas (cold)             |
+| 8  | Short-circuit ordering            | Evaluate cheap conditions first                    | Skipped SLOADs                |
+| 9  | Bitmap vs `mapping(uint => bool)` | 256 flags in one 32-byte slot                      | **~15,000 gas / extra flag**  |
+| 10 | `external` vs `public`            | Keeps args in calldata                             | Per-arg copy cost             |
+| 11 | `bytes32` vs `string`             | Fixed-size, no length word                         | Multiple SSTOREs avoided      |
+| 12 | Inline assembly (Yul)             | Skip ABI / bounds plumbing                         | Varies (~10–80 gas)           |
+
+The biggest wins (bolded) come from avoiding storage writes. The smaller ones come from avoiding copies and redundant work.
+
 ## Files
 
 ```
