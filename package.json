@@ -1,0 +1,17 @@
+{
+  "name": "gas-optimization-showcase",
+  "version": "1.0.0",
+  "description": "Solidity contract demonstrating gas optimization techniques with Hardhat tests that measure the savings.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "gas": "REPORT_GAS=true hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0",
+    "hardhat-gas-reporter": "^2.2.0",
+    "chai": "^4.4.1",
+    "ethers": "^6.13.0"
+  }
+}
